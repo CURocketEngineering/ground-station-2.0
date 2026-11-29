@@ -1,0 +1,203 @@
+data_names:
+  - name: TIMESTAMP
+    id: 14
+    type: single
+    unit: "s"
+    description: "Device time; s means seconds. Confirm the time origin and scale; the radio header currently supplies the value separately."
+
+  - name: FLIGHT_ID
+    id: 16
+    type: single
+    unit: "id"
+    description: "Identifier for a flight or recording session; not a physical measurement."
+
+  - name: CURRENT_STATE
+    id: 23
+    type: single
+    unit: "enum"
+    description: "Current flight-state code; enum means a coded value whose meaning comes from the matching state definitions."
+
+  - name: STATE_CHANGE
+    id: 15
+    type: single
+    unit: "enum"
+    description: "Flight-state transition event represented by a state code; confirm whether the code identifies the new state."
+
+  - name: ACCELEROMETER_X
+    id: 0
+    type: single
+    unit: "m/s²"
+    description: "Acceleration along the sensor X axis, in meters per second squared; confirm the sensor frame and transmitted scale."
+
+  - name: ACCELEROMETER_Y
+    id: 1
+    type: single
+    unit: "m/s²"
+    description: "Acceleration along the sensor Y axis, in meters per second squared; confirm the sensor frame and transmitted scale."
+
+  - name: ACCELEROMETER_Z
+    id: 2
+    type: single
+    unit: "m/s²"
+    description: "Acceleration along the sensor Z axis, in meters per second squared; confirm the sensor frame and transmitted scale."
+
+  - name: ACCELEROMETER_XYZ
+    id: 102
+    type: group
+    unit: "m/s²"
+    description: "Acceleration components in X, Y, Z order, in meters per second squared; component IDs below define the order."
+    data: [0, 1, 2]
+
+  - name: GYROSCOPE_X
+    id: 3
+    type: single
+    unit: "°/s"
+    description: "Angular velocity about the sensor X axis, in degrees per second; confirm the sensor frame and transmitted scale."
+
+  - name: GYROSCOPE_Y
+    id: 4
+    type: single
+    unit: "°/s"
+    description: "Angular velocity about the sensor Y axis, in degrees per second; confirm the sensor frame and transmitted scale."
+
+  - name: GYROSCOPE_Z
+    id: 5
+    type: single
+    unit: "°/s"
+    description: "Angular velocity about the sensor Z axis, in degrees per second; confirm the sensor frame and transmitted scale."
+
+  - name: GYROSCOPE_XYZ
+    id: 105
+    type: group
+    unit: "°/s"
+    description: "Angular velocity components in X, Y, Z order, in degrees per second; component IDs below define the order."
+    data: [3, 4, 5]
+
+  - name: MAGNETOMETER_X
+    id: 9
+    type: single
+    unit: "µT"
+    description: "Magnetic field along the sensor X axis, in microteslas; confirm the sensor frame and transmitted scale."
+
+  - name: MAGNETOMETER_Y
+    id: 10
+    type: single
+    unit: "µT"
+    description: "Magnetic field along the sensor Y axis, in microteslas; confirm the sensor frame and transmitted scale."
+
+  - name: MAGNETOMETER_Z
+    id: 11
+    type: single
+    unit: "µT"
+    description: "Magnetic field along the sensor Z axis, in microteslas; confirm the sensor frame and transmitted scale."
+
+  - name: MAGNETOMETER_XYZ
+    id: 111
+    type: group
+    unit: "µT"
+    description: "Magnetic field components in X, Y, Z order, in microteslas; component IDs below define the order."
+    data: [9, 10, 11]
+
+  - name: PRESSURE
+    id: 7
+    type: single
+    unit: "hPa"
+    description: "Pressure; hPa means hectopascals (1 hPa = 100 Pa). Confirm the transmitter scale before interpreting this value."
+
+  - name: ALTITUDE
+    id: 8
+    type: single
+    unit: "m"
+    description: "Measured or sensor-derived altitude in meters; confirm whether the reference is sea level or the launch site."
+
+  - name: MEDIAN_ACCELERATION_SQUARED
+    id: 12
+    type: single
+    unit: "m²/s²"
+    description: "Median acceleration-squared metric. The declared unit needs verification: squared acceleration has units m²/s⁴, not m²/s²."
+
+  - name: EST_APOGEE
+    id: 17
+    type: single
+    unit: "m"
+    description: "Predicted maximum flight altitude in meters; confirm the altitude reference."
+
+  - name: TIME_TO_APOGEE
+    id: 22
+    type: single
+    unit: "s"
+    description: "Predicted time remaining until maximum flight altitude, in seconds; confirm validity after apogee."
+
+  - name: EST_VERTICAL_VELOCITY
+    id: 18
+    type: single
+    unit: "m/s"
+    description: "Estimated vertical speed in meters per second; confirm which direction is positive."
+
+  - name: EST_ALTITUDE
+    id: 19
+    type: single
+
+    unit: "m"
+    description: "Estimated altitude in meters; confirm the estimator and altitude reference."
+
+  - name: FIN_DEPLOYMENT_AMOUNT
+    id: 21
+    type: single
+    unit: "°"
+    description: "Fin deployment angle in degrees; confirm the zero position, sign, and whether this is commanded or measured."
+
+  - name: PITCH
+    id: 25
+    type: single
+    unit: "°"
+    description: "Pitch angle in degrees; confirm the reference frame, axis, sign, and rotation convention."
+
+  - name: ROLL
+    id: 26
+    type: single
+    unit: "°"
+    description: "Roll angle in degrees; confirm the reference frame, axis, sign, and rotation convention."
+
+  - name: YAW
+    id: 27
+    type: single
+    unit: "°"
+    description: "Yaw angle in degrees; confirm the reference frame, heading reference, sign, and rotation convention."
+
+  - name: ORIENTATION
+    id: 120
+    type: group
+    unit: "°"
+    description: "Three orientation angles in pitch, roll, yaw order, in degrees. These are angle names, not a confirmed X/Y/Z mapping."
+    data: [25, 26, 27]
+
+  - name: TEMPERATURE
+    id: 6
+    type: single
+    unit: "°C"
+    description: "Temperature in degrees Celsius; confirm which onboard sensor provides this reading."
+
+  - name: PROBE_TEMPERATURE
+    id: 28
+    type: single
+    unit: "°C"
+    description: "Probe temperature in degrees Celsius; confirm the probe location and sensor identity."
+
+  - name: BATT
+    id: 20
+    type: single
+    unit: "V"
+    description: "Battery voltage in volts; confirm the measurement point and whether this is pack or cell voltage."
+
+  - name: CYCLE_RATE
+    id: 13
+    type: single
+    unit: "Hz"
+    description: "Execution cycle rate; Hz means cycles per second. Confirm the loop being measured and averaging interval."
+
+  - name: NUM_PACKETS_SENT
+    id: 24
+    type: single
+    unit: "packets"
+    description: "Transmitter packet count; packets is a count, not a rate. The radio header currently supplies this value separately; confirm reset and rollover behavior."
