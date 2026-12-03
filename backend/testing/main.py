@@ -1,8 +1,15 @@
-from testing.fake_radio import main as radio
-from incoming_data.IncomingData import incoming_data
-
 import threading
 import time
+import sys
+from pathlib import Path
+
+if __package__:
+    from .fake_radio import main as radio
+    from ..incoming_data.IncomingData import incoming_data
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from fake_radio import main as radio
+    from incoming_data.IncomingData import incoming_data
 
 
 def test_radio_with_fake():
