@@ -1,13 +1,12 @@
 from .DataSource import DataSource
 from .CSVDataSource import CSVDataSource
-from .SerialDataSource import SerialDataSource
 from .RadioDataSource import RadioDataSource
 
 
 class DataSourceFactory:
     """Create a source without connecting or probing hardware as a side effect."""
 
-    _data_sources = {"csv": CSVDataSource, "serial": SerialDataSource, "radio": RadioDataSource}
+    _data_sources = {"csv": CSVDataSource, "radio": RadioDataSource}
 
     @classmethod
     def get_data_source_types(cls, verbose=False):

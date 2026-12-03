@@ -1,14 +1,10 @@
-import codecs
 import math
 
 import serial
-from serial.tools import list_ports
-
-from .DataSource import DataSource
 
 
-class SerialDataSource(DataSource):
-    """Serial transport. Generic get_data returns raw TEXT CHUNKS, not packets.
+class SerialTransport:
+    """Binary serial transport used by the radio reader.
 
     port can be a device path or pyserial URL (loop:// is useful for practice).
     connect() requires an explicit port: opening a port does not identify a radio.
@@ -26,11 +22,6 @@ class SerialDataSource(DataSource):
         self.port = port
         self.ser = None
         self.last_error = None
-        self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
-
-    @staticmethod
-    def get_available_ports() -> list[str]:
-        return [p.device for p in list_ports.comports()]
 
     def connect(self, port: str | None = None) -> bool:
         self.disconnect()
@@ -57,7 +48,6 @@ class SerialDataSource(DataSource):
             except (serial.SerialException, OSError) as exc:
                 self.last_error = str(exc)
         self.ser = None
-        self._decoder.reset()
 
     def is_connected(self) -> bool:
         return bool(self.ser is not None and self.ser.is_open)
@@ -74,13 +64,6 @@ class SerialDataSource(DataSource):
             self.last_error = str(exc)
             self.disconnect()
             return b""
-
-    def read_response(self) -> str:
-        return self._decoder.decode(self.read_bytes())
-
-    def get_data(self) -> dict[str, str] | None:
-        response = self.read_response()
-        return {"raw_data": response} if response else None
 
     def send_command(self, command: str, add_newline: bool = True) -> bool:
         if not self.is_connected():
@@ -100,7 +83,6 @@ class SerialDataSource(DataSource):
             return False
 
     def clear_buffer(self) -> None:
-        self._decoder.reset()
         if self.is_connected():
             try:
                 self.ser.reset_input_buffer()

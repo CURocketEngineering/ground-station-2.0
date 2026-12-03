@@ -12,7 +12,7 @@ class CSVDataSource(DataSource):
     """Load once, then poll rows in timestamp order without dropping readings.
 
     Timestamps must be numeric. Units are explicit: 'ms' (default) or 's'.
-    Output TIMESTAMP is always milliseconds. Blank values can carry forward.
+    Output TIMESTAMP is always milliseconds. Missing and nonfinite measurements are omitted.
     A connected source stays connected at EOF; finished distinguishes EOF
     from waiting for the next timestamp. reconnect/restart replays from start.
     """
@@ -20,7 +20,7 @@ class CSVDataSource(DataSource):
     def __init__(self, file_path: str | Path | None = None, *,
                  timestamp_column: str | None = None, timestamp_unit: str = "ms",
                  realtime: bool = True, speed: float = 1.0,
-                 carry_forward: bool = True, trim_launch: bool = False,
+                 trim_launch: bool = False,
                  launch_detector=None):
         if timestamp_unit not in ("ms", "s"):
             raise ValueError("timestamp_unit must be 'ms' or 's'")
@@ -31,7 +31,6 @@ class CSVDataSource(DataSource):
         self.timestamp_unit = timestamp_unit
         self.realtime = realtime
         self.speed = speed
-        self.carry_forward = carry_forward
         self.trim_launch = trim_launch
         self.launch_detector = launch_detector
         self.last_error = None
@@ -54,6 +53,8 @@ class CSVDataSource(DataSource):
             column = self.timestamp_column
             if column is None:
                 column = next((c for c in headers if c.casefold() == "timestamp"), None)
+                if column is None and "time" in headers:
+                    column = "time"
             if column not in headers:
                 raise ValueError("CSV needs a timestamp column; set timestamp_column if named differently")
             timestamps = pd.to_numeric(df[column], errors="coerce")
@@ -67,6 +68,14 @@ class CSVDataSource(DataSource):
             if column != "TIMESTAMP" and "TIMESTAMP" in df.columns:
                 raise ValueError("Selected timestamp column conflicts with TIMESTAMP")
             df = df.rename(columns={column: "TIMESTAMP"})
+            # Legacy short-form CSV headers use the same sensor components.
+            aliases = {"temp": "TEMPERATURE", "altitude": "ALTITUDE", "pressure": "PRESSURE"}
+            for short, full in (("accel", "ACCELEROMETER"), ("gyro", "GYROSCOPE"), ("mag", "MAGNETOMETER")):
+                for axis in "xyz":
+                    aliases[short + axis] = f"{full}_{axis.upper()}"
+            df = df.rename(columns=aliases)
+            if not df.columns.is_unique:
+                raise ValueError("CSV columns map to duplicate telemetry names")
             if self.trim_launch:
                 from .LaunchDetector import LaunchDetector
                 detector = self.launch_detector or LaunchDetector()
@@ -91,12 +100,10 @@ class CSVDataSource(DataSource):
         self._timestamps = np.array([], dtype=float)
         self._rows = iter(())
         self._started_at = None
-        self._last_values = {}
 
     def restart(self) -> None:
         self.current_index = 0
         self._started_at = None
-        self._last_values = {}
         self._rows = self.df.itertuples(index=False, name=None) if self.df is not None else iter(())
 
     @property
@@ -106,7 +113,7 @@ class CSVDataSource(DataSource):
     def is_connected(self) -> bool:
         return bool(self.connected)
 
-    def get_data(self) -> dict[str, str] | None:
+    def get_data(self) -> dict[str, float] | None:
         if not self.connected or self.finished:
             return None
         now = time.monotonic()
@@ -117,19 +124,16 @@ class CSVDataSource(DataSource):
             return None
         result = {}
         for key, value in zip(self.df.columns, next(self._rows)):
-            if key == "TIMESTAMP":
-                result[key] = format(float(value), ".15g")
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
                 continue
-            text = str(value).strip()
-            if text.casefold() in ("", "n/a", "nan", "null", "none"):
-                result[key] = self._last_values.get(key, "N/A") if self.carry_forward else "N/A"
-            else:
-                result[key] = text
-                self._last_values[key] = text
+            if math.isfinite(number):
+                result[key] = number
         self.current_index += 1
         return result
 
-    def get_available_data(self, max_rows: int = 1000) -> list[dict[str, str]]:
+    def get_available_data(self, max_rows: int = 1000) -> list[dict[str, float]]:
         """Drain up to max_rows due readings; never merge/drop intermediate rows."""
         if max_rows <= 0:
             raise ValueError("max_rows must be positive")

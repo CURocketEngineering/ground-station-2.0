@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 class DataSource(ABC):
     """Polling interface. None means no NEW data; check finished for CSV EOF.
 
-    Telemetry values are strings, matching the existing dashboard convention.
+    CSV and radio emit one sparse numeric update with TIMESTAMP in milliseconds.
     Use one owner/thread per source; these objects are not thread safe.
     Connection failures return False and expose last_error. Configuration
     mistakes raise ValueError/TypeError instead of being silently swallowed.
@@ -19,7 +19,7 @@ class DataSource(ABC):
     def disconnect(self) -> None: ...
 
     @abstractmethod
-    def get_data(self) -> dict[str, str] | None: ...
+    def get_data(self) -> dict[str, int | float] | None: ...
 
     @abstractmethod
     def is_connected(self) -> bool: ...

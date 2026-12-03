@@ -142,7 +142,9 @@ def main():
             now = time.time()
             if resume_at is None and now >= next_send:
                 t = now - start
-                payload = build_payload(tags, send_ids, gen, t)
+                # Rotate fields to keep each generated frame within 120 bytes.
+                tag = send_ids[packet_count % len(send_ids)]
+                payload = build_payload(tags, [tag], gen, t)
                 packet = (START_SEQ
                           + struct.pack(">II", int(t * 1000) & 0xFFFFFFFF, packet_count)
                           + payload
