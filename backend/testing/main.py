@@ -1,5 +1,5 @@
-from backend.data.fake_radio import main as radio
-from backend.incoming_data.IncomingData import incoming_data
+from testing.fake_radio import main as radio
+from incoming_data.IncomingData import incoming_data
 
 import threading
 import time

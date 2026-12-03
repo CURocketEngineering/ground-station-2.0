@@ -1,6 +1,9 @@
-from ..data_sources import RadioData as Data
-
-from ..data_sources import CsvData as CSV
+if __package__ == "incoming_data":
+    from data_sources import RadioData as Data
+    from data_sources import CsvData as CSV
+else:
+    from ..data_sources import RadioData as Data
+    from ..data_sources import CsvData as CSV
 import time
 
 class incoming_data():
